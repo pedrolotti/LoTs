@@ -1,0 +1,15 @@
+# PlatformIO
+.pio/
+
+# VS Code
+.vscode/
+
+# Build artifacts
+*.o
+*.elf
+*.bin
+*.hex
+*.map
+
+# Generated files
+compile_commands.json
