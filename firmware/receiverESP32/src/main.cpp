@@ -1,6 +1,6 @@
 #include <Arduino.h>
 
-// RECEIVER
+// RECEIVER Module
 
 #define LED_HIGH    25
 #define LED_MID  26
