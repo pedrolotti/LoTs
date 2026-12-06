@@ -1,5 +1,7 @@
 #include <Arduino.h>
 
+// RECEIVER
+
 #define LED_HIGH    25
 #define LED_MID  26
 #define LED_LOW   27
@@ -22,14 +24,18 @@ void updateLeds(int reading) {
   else                             digitalWrite(LED_LOW, HIGH);
 }
 
-// Gets the first integer in the line ("1800" or "Moisture: 1800")
-bool extractNumber(const String &s, int &value) {
-  int i = 0;
-  while (i < (int)s.length() && !isDigit(s[i])) i++;
-  if (i >= (int)s.length()) return false;
-  value = s.substring(i).toInt();
-  return true;
-}
+// reads "node,seq,raw" Return false if the line is unvalid
+bool parseLine(const String &s, int &node, long &seq, int &raw){
+    int c1 = s.indexOf(',');
+    int c2 = s.indexOf(',', c1+1);
+    if (c1 <= 0 || c2 <= c1+1 || c2 >= (int)s.length() - 1) return false;
+
+    node = s.substring(0, c1).toInt();
+    seq  = s.substring(c1+1, c2).toInt();
+    raw  = s.substring(c2+1).toInt();
+    return true;
+}      
+
 
 void setup() {
   Serial.begin(9600);
@@ -43,21 +49,23 @@ void setup() {
   Serial.println("Started Receiver");
 }
 
-void loop() {
-  while (Serial2.available()) {
-    char c = Serial2.read();
-    Serial.write(c);                    // original behavior: mirror to serial monitor
+void loop(){
+    while (Serial2.available()){
+        char c = Serial2.read();
 
-    if (c == '\n') {                    // end of line: process it
-      int reading;
-      if (extractNumber(line, reading)) {
-        updateLeds(reading);
-      }
-      line = "";
-    } else if (c != '\r') {
-      line += c;
-      if (line.length() > 40) line = "";   // protection against garbage data
+        if (c == '\n'){
+            int node, raw;
+            long seq;
+            if (parseLine(line, node, seq, raw)){
+                updateLeds(raw);
+                Serial.printf("{\"node\":%d,\"seq\":%ld,\"raw\":%d}\n", node, seq, raw);
+        } else if (line.length() >0){
+            Serial.print("unvalid line: ");
+        }
+        line = "";
+    }   else if (c != '\r'){
+        line += c;
+        if (line.length() > 40) line = "";
+        }
     }
-  }
 }
-
