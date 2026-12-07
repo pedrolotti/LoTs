@@ -7,7 +7,7 @@
 #define LORA_M0    21
 #define LORA_M1    19
 
-uint32_t counter = 0;
+uint32_t counter = 1;
 
 void setup() {
   Serial.begin(9600);
