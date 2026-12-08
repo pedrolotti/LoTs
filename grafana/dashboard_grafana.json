@@ -5,8 +5,8 @@
     "name": "adp28mb",
     "namespace": "default",
     "uid": "9f83e673-5cc4-4465-84d9-1a35d53bb432",
-    "resourceVersion": "1796673393436981",
-    "generation": 2,
+    "resourceVersion": "1796699021836012",
+    "generation": 13,
     "creationTimestamp": "2026-12-07T19:55:22Z",
     "labels": {
       "grafana.app/deprecatedInternalID": "4329762614890496"
@@ -15,7 +15,7 @@
       "grafana.app/createdBy": "user:dg6clx95pvcw0f",
       "grafana.app/saved-from-ui": "Grafana v13.3.2 (bd75498687)",
       "grafana.app/updatedBy": "user:dg6clx95pvcw0f",
-      "grafana.app/updatedTimestamp": "2026-12-07T19:56:33Z"
+      "grafana.app/updatedTimestamp": "2026-12-08T03:03:41Z"
     }
   },
   "spec": {
@@ -222,7 +222,7 @@
                         "color": "red"
                       },
                       {
-                        "value": 80,
+                        "value": 90,
                         "color": "green"
                       }
                     ]
@@ -391,7 +391,7 @@
             "spec": {
               "options": {
                 "colorMode": "value",
-                "graphMode": "area",
+                "graphMode": "none",
                 "justifyMode": "auto",
                 "orientation": "auto",
                 "percentChangeColorMode": "standard",
@@ -417,13 +417,14 @@
                         "color": "green"
                       },
                       {
-                        "value": 80,
+                        "value": 10,
                         "color": "red"
                       }
                     ]
                   },
                   "color": {
-                    "mode": "thresholds"
+                    "mode": "thresholds",
+                    "fixedColor": "#ad46ff"
                   },
                   "noValue": "100"
                 },
@@ -437,7 +438,7 @@
         "kind": "Panel",
         "spec": {
           "id": 5,
-          "title": "Pacotes Recebidos",
+          "title": "Pacotes Recebidos na Sessão Atual",
           "description": "",
           "links": [],
           "data": {
@@ -473,7 +474,7 @@
             "version": "13.3.2",
             "spec": {
               "options": {
-                "colorMode": "background",
+                "colorMode": "value",
                 "graphMode": "none",
                 "justifyMode": "auto",
                 "orientation": "auto",
@@ -515,7 +516,7 @@
         "kind": "Panel",
         "spec": {
           "id": 6,
-          "title": "Última Recepção e Nũmero Sequencial dos Pacotes",
+          "title": "Última Recepção e Número Sequencial dos Pacotes",
           "description": "",
           "links": [],
           "data": {
@@ -663,7 +664,7 @@
                         "from": -1000000000000,
                         "to": 150,
                         "result": {
-                          "text": "ONLINE",
+                          "text": "UPLINK",
                           "color": "green",
                           "index": 0
                         }
@@ -675,7 +676,7 @@
                         "from": 150,
                         "to": 1000000000000,
                         "result": {
-                          "text": "OFFLINE",
+                          "text": "LINKLOS",
                           "color": "red",
                           "index": 1
                         }
@@ -698,7 +699,7 @@
                   "color": {
                     "mode": "thresholds"
                   },
-                  "noValue": "OFFLINE"
+                  "noValue": "LINKLOS"
                 },
                 "overrides": []
               }
@@ -792,15 +793,16 @@
       }
     },
     "layout": {
-      "kind": "AutoGridLayout",
+      "kind": "GridLayout",
       "spec": {
-        "maxColumnCount": 3,
-        "columnWidthMode": "standard",
-        "rowHeightMode": "standard",
         "items": [
           {
-            "kind": "AutoGridLayoutItem",
+            "kind": "GridLayoutItem",
             "spec": {
+              "x": 0,
+              "y": 0,
+              "width": 16,
+              "height": 9,
               "element": {
                 "kind": "ElementReference",
                 "name": "panel-1"
@@ -808,17 +810,12 @@
             }
           },
           {
-            "kind": "AutoGridLayoutItem",
+            "kind": "GridLayoutItem",
             "spec": {
-              "element": {
-                "kind": "ElementReference",
-                "name": "panel-7"
-              }
-            }
-          },
-          {
-            "kind": "AutoGridLayoutItem",
-            "spec": {
+              "x": 16,
+              "y": 0,
+              "width": 8,
+              "height": 9,
               "element": {
                 "kind": "ElementReference",
                 "name": "panel-6"
@@ -826,8 +823,12 @@
             }
           },
           {
-            "kind": "AutoGridLayoutItem",
+            "kind": "GridLayoutItem",
             "spec": {
+              "x": 0,
+              "y": 9,
+              "width": 14,
+              "height": 10,
               "element": {
                 "kind": "ElementReference",
                 "name": "panel-3"
@@ -835,17 +836,25 @@
             }
           },
           {
-            "kind": "AutoGridLayoutItem",
+            "kind": "GridLayoutItem",
             "spec": {
+              "x": 14,
+              "y": 9,
+              "width": 6,
+              "height": 3,
               "element": {
                 "kind": "ElementReference",
-                "name": "panel-8"
+                "name": "panel-5"
               }
             }
           },
           {
-            "kind": "AutoGridLayoutItem",
+            "kind": "GridLayoutItem",
             "spec": {
+              "x": 20,
+              "y": 9,
+              "width": 4,
+              "height": 3,
               "element": {
                 "kind": "ElementReference",
                 "name": "panel-2"
@@ -853,8 +862,25 @@
             }
           },
           {
-            "kind": "AutoGridLayoutItem",
+            "kind": "GridLayoutItem",
             "spec": {
+              "x": 14,
+              "y": 12,
+              "width": 6,
+              "height": 3,
+              "element": {
+                "kind": "ElementReference",
+                "name": "panel-8"
+              }
+            }
+          },
+          {
+            "kind": "GridLayoutItem",
+            "spec": {
+              "x": 20,
+              "y": 12,
+              "width": 4,
+              "height": 3,
               "element": {
                 "kind": "ElementReference",
                 "name": "panel-4"
@@ -862,11 +888,15 @@
             }
           },
           {
-            "kind": "AutoGridLayoutItem",
+            "kind": "GridLayoutItem",
             "spec": {
+              "x": 14,
+              "y": 15,
+              "width": 10,
+              "height": 4,
               "element": {
                 "kind": "ElementReference",
-                "name": "panel-5"
+                "name": "panel-7"
               }
             }
           }
