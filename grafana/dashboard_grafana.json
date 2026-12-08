@@ -5,8 +5,8 @@
     "name": "adp28mb",
     "namespace": "default",
     "uid": "9f83e673-5cc4-4465-84d9-1a35d53bb432",
-    "resourceVersion": "1796699021836012",
-    "generation": 13,
+    "resourceVersion": "1796737237980003",
+    "generation": 46,
     "creationTimestamp": "2026-12-07T19:55:22Z",
     "labels": {
       "grafana.app/deprecatedInternalID": "4329762614890496"
@@ -15,7 +15,7 @@
       "grafana.app/createdBy": "user:dg6clx95pvcw0f",
       "grafana.app/saved-from-ui": "Grafana v13.3.2 (bd75498687)",
       "grafana.app/updatedBy": "user:dg6clx95pvcw0f",
-      "grafana.app/updatedTimestamp": "2026-12-08T03:03:41Z"
+      "grafana.app/updatedTimestamp": "2026-12-08T13:40:37Z"
     }
   },
   "spec": {
@@ -155,12 +155,12 @@
           }
         }
       },
-      "panel-2": {
+      "panel-10": {
         "kind": "Panel",
         "spec": {
-          "id": 2,
-          "title": "Taxa de Entrega",
-          "description": "Pacotes recebidos / pacotes esperados (1 a cada 60 s) no período selecionado. Cai quando o nó fica offline e não depende do seq. Use janelas de 1 h ou mais.",
+          "id": 10,
+          "title": "Taxa de Perda de Pacotes Esperados",
+          "description": "100% - taxa de entrega por tempo. Sobe quando o nó fica offline.",
           "links": [],
           "data": {
             "kind": "QueryGroup",
@@ -177,7 +177,171 @@
                         "name": "bg6cne323o64ga"
                       },
                       "spec": {
-                        "query": "interval = 60.0  // segundos entre pacotes (CYCLE_SECONDS no transmissor)\nstop = float(v: int(v: v.timeRangeStop)) / 1000000000.0\nnowS = float(v: int(v: now())) / 1000000000.0\nend = if stop < nowS then stop else nowS\n\nrate = from(bucket: \"solo\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == \"soil_moisture\" and r._field == \"seq\" and r.node_id == \"1\")\n  |> map(fn: (r) => ({ r with t: float(v: int(v: r._time)) / 1000000000.0 }))\n  |> reduce(\n      identity: {n: 0.0, t0: 9000000000000000000.0},\n      fn: (r, accumulator) => ({\n        n: accumulator.n + 1.0,\n        t0: if r.t < accumulator.t0 then r.t else accumulator.t0\n      })\n  )\n  |> map(fn: (r) => {\n      expected = (end - r.t0) / interval\n      pct = if expected <= 1.0 then 100.0 else 100.0 * r.n / expected\n      return {_time: now(), _value: if pct > 100.0 then 100.0 else pct}\n  })\n\nrate"
+                        "query": "interval = 60.0  // segundos entre pacotes (CYCLE_SECONDS no transmissor)\nstop = float(v: int(v: v.timeRangeStop)) / 1000000000.0\nnowS = float(v: int(v: now())) / 1000000000.0\nend = if stop < nowS then stop else nowS\n\nrate = from(bucket: \"solo\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == \"soil_moisture\" and r._field == \"seq\" and r.node_id == \"1\")\n  |> map(fn: (r) => ({ r with t: float(v: int(v: r._time)) / 1000000000.0 }))\n  |> reduce(\n      identity: {n: 0.0, t0: 9000000000000000000.0},\n      fn: (r, accumulator) => ({\n        n: accumulator.n + 1.0,\n        t0: if r.t < accumulator.t0 then r.t else accumulator.t0\n      })\n  )\n  |> map(fn: (r) => {\n      expected = (end - r.t0) / interval\n      pct = if expected <= 1.0 then 100.0 else 100.0 * r.n / expected\n      return {_time: now(), _value: if pct > 100.0 then 0.0 else 100.0 - pct}\n  })\n\nrate"
+                      }
+                    },
+                    "refId": "A",
+                    "hidden": false
+                  }
+                }
+              ],
+              "transformations": [],
+              "queryOptions": {}
+            }
+          },
+          "vizConfig": {
+            "kind": "VizConfig",
+            "group": "stat",
+            "version": "13.3.2",
+            "spec": {
+              "options": {
+                "colorMode": "value",
+                "graphMode": "none",
+                "justifyMode": "auto",
+                "orientation": "auto",
+                "percentChangeColorMode": "standard",
+                "reduceOptions": {
+                  "calcs": [
+                    "lastNotNull"
+                  ],
+                  "fields": "",
+                  "values": false
+                },
+                "showPercentChange": false,
+                "textMode": "auto",
+                "wideLayout": true
+              },
+              "fieldConfig": {
+                "defaults": {
+                  "unit": "percent",
+                  "thresholds": {
+                    "mode": "absolute",
+                    "steps": [
+                      {
+                        "value": 0,
+                        "color": "green"
+                      },
+                      {
+                        "value": 10,
+                        "color": "red"
+                      }
+                    ]
+                  },
+                  "color": {
+                    "mode": "thresholds",
+                    "fixedColor": "#ad46ff"
+                  },
+                  "noValue": "100"
+                },
+                "overrides": []
+              }
+            }
+          }
+        }
+      },
+      "panel-11": {
+        "kind": "Panel",
+        "spec": {
+          "id": 11,
+          "title": "Pacotes Perdidos",
+          "description": "",
+          "subtitle": "Sessão Atual do Transmissor",
+          "links": [],
+          "data": {
+            "kind": "QueryGroup",
+            "spec": {
+              "queries": [
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "query": {
+                      "kind": "DataQuery",
+                      "group": "influxdb",
+                      "version": "v0",
+                      "datasource": {
+                        "name": "bg6cne323o64ga"
+                      },
+                      "spec": {
+                        "query": "from(bucket: \"solo\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == \"soil_moisture\")\n  |> filter(fn: (r) => r._field == \"lost_total\")\n  |> filter(fn: (r) => r.node_id == \"1\")"
+                      }
+                    },
+                    "refId": "A",
+                    "hidden": false
+                  }
+                }
+              ],
+              "transformations": [],
+              "queryOptions": {}
+            }
+          },
+          "vizConfig": {
+            "kind": "VizConfig",
+            "group": "stat",
+            "version": "13.3.2",
+            "spec": {
+              "options": {
+                "colorMode": "value",
+                "graphMode": "none",
+                "justifyMode": "auto",
+                "orientation": "auto",
+                "percentChangeColorMode": "standard",
+                "reduceOptions": {
+                  "calcs": [
+                    "lastNotNull"
+                  ],
+                  "fields": "",
+                  "values": false
+                },
+                "showPercentChange": false,
+                "textMode": "auto",
+                "wideLayout": true
+              },
+              "fieldConfig": {
+                "defaults": {
+                  "thresholds": {
+                    "mode": "absolute",
+                    "steps": [
+                      {
+                        "value": 0,
+                        "color": "text"
+                      }
+                    ]
+                  },
+                  "color": {
+                    "mode": "thresholds",
+                    "fixedColor": "#ad46ff"
+                  }
+                },
+                "overrides": []
+              }
+            }
+          }
+        }
+      },
+      "panel-2": {
+        "kind": "Panel",
+        "spec": {
+          "id": 2,
+          "title": "Taxa de Entrega",
+          "description": "",
+          "subtitle": "Sessão Atual do Transmissor",
+          "links": [],
+          "data": {
+            "kind": "QueryGroup",
+            "spec": {
+              "queries": [
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "query": {
+                      "kind": "DataQuery",
+                      "group": "influxdb",
+                      "version": "v0",
+                      "datasource": {
+                        "name": "bg6cne323o64ga"
+                      },
+                      "spec": {
+                        "query": "from(bucket: \"solo\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == \"soil_moisture\" and r._field == \"delivery_rate\" and r.node_id == \"1\")\n  |> last()"
                       }
                     },
                     "refId": "A",
@@ -214,6 +378,7 @@
               "fieldConfig": {
                 "defaults": {
                   "unit": "percent",
+                  "decimals": 2,
                   "thresholds": {
                     "mode": "absolute",
                     "steps": [
@@ -222,7 +387,7 @@
                         "color": "red"
                       },
                       {
-                        "value": 90,
+                        "value": 95,
                         "color": "green"
                       }
                     ]
@@ -355,7 +520,8 @@
         "spec": {
           "id": 4,
           "title": "Taxa de Perda",
-          "description": "100% - taxa de entrega por tempo. Sobe quando o nó fica offline.",
+          "description": "",
+          "subtitle": "Sessão Atual do Transmissor",
           "links": [],
           "data": {
             "kind": "QueryGroup",
@@ -372,7 +538,7 @@
                         "name": "bg6cne323o64ga"
                       },
                       "spec": {
-                        "query": "interval = 60.0  // segundos entre pacotes (CYCLE_SECONDS no transmissor)\nstop = float(v: int(v: v.timeRangeStop)) / 1000000000.0\nnowS = float(v: int(v: now())) / 1000000000.0\nend = if stop < nowS then stop else nowS\n\nrate = from(bucket: \"solo\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == \"soil_moisture\" and r._field == \"seq\" and r.node_id == \"1\")\n  |> map(fn: (r) => ({ r with t: float(v: int(v: r._time)) / 1000000000.0 }))\n  |> reduce(\n      identity: {n: 0.0, t0: 9000000000000000000.0},\n      fn: (r, accumulator) => ({\n        n: accumulator.n + 1.0,\n        t0: if r.t < accumulator.t0 then r.t else accumulator.t0\n      })\n  )\n  |> map(fn: (r) => {\n      expected = (end - r.t0) / interval\n      pct = if expected <= 1.0 then 100.0 else 100.0 * r.n / expected\n      return {_time: now(), _value: if pct > 100.0 then 0.0 else 100.0 - pct}\n  })\n\nrate"
+                        "query": "from(bucket: \"solo\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == \"soil_moisture\" and r._field == \"delivery_rate\" and r.node_id == \"1\")\n  |> map(fn: (r) => ({r with _value: 100.0 - r._value}))\n  |> last()\n"
                       }
                     },
                     "refId": "A",
@@ -409,6 +575,7 @@
               "fieldConfig": {
                 "defaults": {
                   "unit": "percent",
+                  "decimals": 2,
                   "thresholds": {
                     "mode": "absolute",
                     "steps": [
@@ -417,7 +584,7 @@
                         "color": "green"
                       },
                       {
-                        "value": 10,
+                        "value": 5,
                         "color": "red"
                       }
                     ]
@@ -438,8 +605,9 @@
         "kind": "Panel",
         "spec": {
           "id": 5,
-          "title": "Pacotes Recebidos na Sessão Atual",
+          "title": "Pacotes Recebidos",
           "description": "",
+          "subtitle": "Sessão Atual do Servidor",
           "links": [],
           "data": {
             "kind": "QueryGroup",
@@ -790,6 +958,89 @@
             }
           }
         }
+      },
+      "panel-9": {
+        "kind": "Panel",
+        "spec": {
+          "id": 9,
+          "title": "Taxa de Entrega de Pacotes Esperados",
+          "description": "Pacotes recebidos / pacotes esperados (1 a cada 60 s) no período selecionado. Cai quando o nó fica offline e não depende do seq. Use janelas de 1 h ou mais.",
+          "links": [],
+          "data": {
+            "kind": "QueryGroup",
+            "spec": {
+              "queries": [
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "query": {
+                      "kind": "DataQuery",
+                      "group": "influxdb",
+                      "version": "v0",
+                      "datasource": {
+                        "name": "bg6cne323o64ga"
+                      },
+                      "spec": {
+                        "query": "interval = 60.0  // segundos entre pacotes (CYCLE_SECONDS no transmissor)\nstop = float(v: int(v: v.timeRangeStop)) / 1000000000.0\nnowS = float(v: int(v: now())) / 1000000000.0\nend = if stop < nowS then stop else nowS\n\nrate = from(bucket: \"solo\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == \"soil_moisture\" and r._field == \"seq\" and r.node_id == \"1\")\n  |> map(fn: (r) => ({ r with t: float(v: int(v: r._time)) / 1000000000.0 }))\n  |> reduce(\n      identity: {n: 0.0, t0: 9000000000000000000.0},\n      fn: (r, accumulator) => ({\n        n: accumulator.n + 1.0,\n        t0: if r.t < accumulator.t0 then r.t else accumulator.t0\n      })\n  )\n  |> map(fn: (r) => {\n      expected = (end - r.t0) / interval\n      pct = if expected <= 1.0 then 100.0 else 100.0 * r.n / expected\n      return {_time: now(), _value: if pct > 100.0 then 100.0 else pct}\n  })\n\nrate"
+                      }
+                    },
+                    "refId": "A",
+                    "hidden": false
+                  }
+                }
+              ],
+              "transformations": [],
+              "queryOptions": {}
+            }
+          },
+          "vizConfig": {
+            "kind": "VizConfig",
+            "group": "stat",
+            "version": "13.3.2",
+            "spec": {
+              "options": {
+                "colorMode": "value",
+                "graphMode": "area",
+                "justifyMode": "auto",
+                "orientation": "horizontal",
+                "percentChangeColorMode": "standard",
+                "reduceOptions": {
+                  "calcs": [
+                    "lastNotNull"
+                  ],
+                  "fields": "",
+                  "values": false
+                },
+                "showPercentChange": false,
+                "textMode": "auto",
+                "wideLayout": true
+              },
+              "fieldConfig": {
+                "defaults": {
+                  "unit": "percent",
+                  "thresholds": {
+                    "mode": "absolute",
+                    "steps": [
+                      {
+                        "value": 0,
+                        "color": "red"
+                      },
+                      {
+                        "value": 90,
+                        "color": "green"
+                      }
+                    ]
+                  },
+                  "color": {
+                    "mode": "thresholds"
+                  },
+                  "noValue": "0"
+                },
+                "overrides": []
+              }
+            }
+          }
+        }
       }
     },
     "layout": {
@@ -840,11 +1091,24 @@
             "spec": {
               "x": 14,
               "y": 9,
-              "width": 6,
+              "width": 3,
               "height": 3,
               "element": {
                 "kind": "ElementReference",
                 "name": "panel-5"
+              }
+            }
+          },
+          {
+            "kind": "GridLayoutItem",
+            "spec": {
+              "x": 17,
+              "y": 9,
+              "width": 3,
+              "height": 3,
+              "element": {
+                "kind": "ElementReference",
+                "name": "panel-11"
               }
             }
           },
@@ -897,6 +1161,32 @@
               "element": {
                 "kind": "ElementReference",
                 "name": "panel-7"
+              }
+            }
+          },
+          {
+            "kind": "GridLayoutItem",
+            "spec": {
+              "x": 0,
+              "y": 19,
+              "width": 12,
+              "height": 3,
+              "element": {
+                "kind": "ElementReference",
+                "name": "panel-9"
+              }
+            }
+          },
+          {
+            "kind": "GridLayoutItem",
+            "spec": {
+              "x": 12,
+              "y": 19,
+              "width": 12,
+              "height": 3,
+              "element": {
+                "kind": "ElementReference",
+                "name": "panel-10"
               }
             }
           }
